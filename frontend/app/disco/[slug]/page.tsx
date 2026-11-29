@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import GraficoPreco from "@/components/GraficoPreco";
-import DiscoCard from "@/components/DiscoCard";
+import DiscoRails from "@/components/DiscoRails";
 import BackToTop from "@/components/BackToTop";
 import GuiasRelacionados from "@/components/GuiasRelacionados";
 import PriceHistoryTable from "@/components/PriceHistoryTable";
@@ -25,7 +25,8 @@ import { resizeAmazonImage } from "@/lib/utils/amazonImage";
 import { slugifyColor } from "@/lib/db/vinilColorido";
 import { slugifyEdition } from "@/lib/db/edicaoVinil";
 import { estiloHref } from "@/lib/redirectTargets";
-import { getDiscoWithPrecos, getDiscoMeta, getRelatedDeals, getArtistPopularity, getArtistTopAlbums, getTopBotHitSlugs, type RelatedDeal } from "@/lib/db/disco";
+import { getDiscoWithPrecos, getDiscoMeta, getArtistPopularity, getTopBotHitSlugs } from "@/lib/db/disco";
+import type { PricePoint } from "@/lib/pricePoint";
 import { getEstiloSlugSet } from "@/lib/db/estilo";
 import { getGravadoraSlugSet, slugifyLabel } from "@/lib/db/gravadora";
 import { getPaisDisplayName, ISO2_TO_SLUG } from "@/lib/paises";
@@ -221,7 +222,10 @@ export default async function DiscoPage({
 
   // Everything below depends only on disco/meta, so it's one parallel wave —
   // sequential awaits here cost a full DB round trip each on cold renders.
-  const [validStyleSlugs, relatedDeals, popularity, artistAlbums] = await Promise.all([
+  // The "Mais de <artista>" / "Outros discos em oferta" rails are not fetched
+  // here: they load client-side via <DiscoRails> so other records' daily price
+  // movement stops changing this page's cached output.
+  const [validStyleSlugs, popularity] = await Promise.all([
     // The list of slugs that have a real /estilo page, so a genre only links
     // when its destination exists.
     //
@@ -235,15 +239,10 @@ export default async function DiscoPage({
     // never reads those, and the slug set is cached separately so a record
     // render stops re-paying the catalogue-wide aggregation after every crawl.
     getEstiloSlugSet(),
-    getRelatedDeals(disco.id, slug, styleTags),
     // Rank of this album among the artist's tracked vinyls, by Last.fm listeners.
     (meta?.lastfmListeners ?? 0) > 0
       ? getArtistPopularity(disco.artista, slug)
       : Promise.resolve(null),
-    // Other vinyls by the same artist (most-listened first) for a dedicated rail.
-    artistLower === "artista não identificado"
-      ? Promise.resolve([])
-      : getArtistTopAlbums(disco.artista, disco.id, slug),
   ]);
 
   // Label slugs with a real /gravadora page. Cached on its own 24h key with no
@@ -515,11 +514,6 @@ export default async function DiscoPage({
   const fmtDate = (d: Date) =>
     d.toLocaleDateString("pt-BR", { timeZone: BRT });
 
-  const fmtTime = (d: Date) =>
-    d.toLocaleTimeString("pt-BR", { timeZone: BRT, hour: "2-digit", minute: "2-digit" });
-
-  const fmtDateTime = (d: Date) => `${fmtDate(d)}, ${fmtTime(d)}`;
-
   // The "Atual" label moved to <UltimaVerificacao>, which fetches the timestamp
   // client-side. Rendering it here stamped an observation time into the cached
   // HTML, so every crawl changed the page even when the price had not moved —
@@ -529,21 +523,12 @@ export default async function DiscoPage({
 
   const rating = disco.rating ? Number(disco.rating) : null;
 
-  const chartPrecos = precosSerie.map((p) => ({
-    data: p.capturadoEm.toLocaleDateString("pt-BR", {
-      timeZone: BRT,
-      day: "2-digit",
-      month: "2-digit",
-    }),
-    dataFull: fmtDateTime(p.capturadoEm),
+  // One array feeds both the chart and the history table, so the page payload
+  // carries the series once. Dates are formatted where they render (see
+  // lib/pricePoint.ts).
+  const chartPrecos: PricePoint[] = precosSerie.map((p) => ({
+    t: p.capturadoEm.getTime(),
     valor: Number(p.precoBrl),
-  }));
-
-  // Price history displayed newest-first, with delta vs. previous capture
-  const precosDisplay = [...precosSerie].reverse();
-  const priceTableRows = precosDisplay.map((p) => ({
-    dataFormatada: fmtDateTime(p.capturadoEm),
-    preco: Number(p.precoBrl),
   }));
 
   const fmtCount = (n: number): string =>
@@ -552,31 +537,6 @@ export default async function DiscoPage({
       : n >= 1_000
       ? `${Math.round(n / 1_000).toLocaleString("pt-BR")}K`
       : n.toLocaleString("pt-BR");
-
-  // Shape a RelatedDeal row into the DiscoCard-compatible object.
-  const toCard = (deal: RelatedDeal) => {
-    let sparkline: number[] = [];
-    if (Array.isArray(deal.sparkline)) {
-      sparkline = (deal.sparkline as unknown[]).map(Number).filter((n) => !isNaN(n));
-    } else if (typeof deal.sparkline === "string") {
-      try {
-        sparkline = (JSON.parse(deal.sparkline) as unknown[]).map(Number).filter((n) => !isNaN(n));
-      } catch {
-        sparkline = [];
-      }
-    }
-    const dealScore = deal.dealScore !== null && deal.dealScore !== undefined ? Number(deal.dealScore) : null;
-    return {
-      ...deal,
-      rating:          deal.rating ? Number(deal.rating) : null,
-      emPromocao:      dealScore !== null,
-      dealScore,
-      confidenceLevel: deal.confidenceLevel ?? null,
-      sparkline,
-    };
-  };
-  const processedDeals = relatedDeals.map(toCard);
-  const processedArtistAlbums = artistAlbums.map(toCard);
 
   const siteUrl = SITE_URL;
 
@@ -1757,7 +1717,7 @@ export default async function DiscoPage({
             precosContent={
               <section className="bg-sleeve rounded-xl border border-groove p-4 space-y-3">
                 <GraficoPreco precos={chartPrecos} />
-                {valores.length > 1 && <PriceHistoryTable rows={priceTableRows} />}
+                {valores.length > 1 && <PriceHistoryTable precos={chartPrecos} />}
               </section>
             }
             sobreContent={sobreSection}
@@ -1784,53 +1744,7 @@ export default async function DiscoPage({
 
       </article>
 
-      {/* More from this artist */}
-      {processedArtistAlbums.length > 0 && (
-        <aside aria-labelledby="mais-artista-heading" className="mt-6">
-          <div className="flex items-baseline justify-between mb-3">
-            <h2 id="mais-artista-heading" className="font-display text-2xl font-black text-cream italic">
-              Mais de {disco.artista}
-            </h2>
-            <ArtistaLink
-              href={artistaUrl}
-              className="text-[11px] font-bold uppercase tracking-widest text-dust hover:text-gold transition-colors"
-            >
-              Ver Todos
-            </ArtistaLink>
-          </div>
-          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {processedArtistAlbums.map((album) => (
-              <li key={album.id}>
-                <DiscoCard disco={album} />
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
-
-      {/* Related deals */}
-      {processedDeals.length > 0 && (
-        <aside aria-labelledby="outros-discos-heading" className="mt-6">
-          <div className="flex items-baseline justify-between mb-3">
-            <h2 id="outros-discos-heading" className="font-display text-2xl font-black text-cream italic">
-              Outros discos em oferta
-            </h2>
-            <Link
-              href="/disco"
-              className="text-[11px] font-bold uppercase tracking-widest text-dust hover:text-gold transition-colors"
-            >
-              Ver Todos
-            </Link>
-          </div>
-          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {processedDeals.map((deal) => (
-              <li key={deal.id}>
-                <DiscoCard disco={deal} />
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
+      <DiscoRails slug={slug} artista={disco.artista} artistaUrl={artistaUrl} />
 
       <GuiasRelacionados className="mt-10 pt-6 border-t border-groove" />
 

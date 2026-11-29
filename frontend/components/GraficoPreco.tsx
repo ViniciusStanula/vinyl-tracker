@@ -1,12 +1,7 @@
 "use client";
 
 import { useState, useId } from "react";
-
-interface PricePoint {
-  data: string;      // e.g. "13/04"
-  dataFull: string;  // e.g. "13/04/2026"
-  valor: number;
-}
+import { fmtDiaMes, fmtDataHora, type PricePoint } from "@/lib/pricePoint";
 
 interface Props {
   precos: PricePoint[];
@@ -64,7 +59,7 @@ export default function GraficoPreco({ precos }: Props) {
   const xTickCount = Math.min(4, precos.length);
   const xTicks = Array.from({ length: xTickCount }, (_, i) => {
     const idx = Math.round((i / (xTickCount - 1)) * (precos.length - 1));
-    return { x: tx(idx), label: precos[idx].data };
+    return { x: tx(idx), label: fmtDiaMes(precos[idx].t) };
   });
 
   // Indices for min and max annotation markers
@@ -247,7 +242,7 @@ export default function GraficoPreco({ precos }: Props) {
           <>
             <span className="text-gold font-bold tabular-nums">{fmt(hovered.valor)}</span>
             <span className="text-dust">·</span>
-            <span className="text-parchment">{hovered.dataFull}</span>
+            <span className="text-parchment">{fmtDataHora(hovered.t)}</span>
           </>
         ) : (
           <span className="text-dust">Toque no gráfico para ver o valor</span>

@@ -1,21 +1,20 @@
 "use client";
 
 import { useState } from "react";
-
-interface PriceRow {
-  dataFormatada: string;
-  preco: number;
-}
+import { fmtDataHora, type PricePoint } from "@/lib/pricePoint";
 
 interface Props {
-  rows: PriceRow[];
+  /** The chart's series, oldest first — the same array, so the page ships it once. */
+  precos: PricePoint[];
 }
 
 const fmt = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export default function PriceHistoryTable({ rows }: Props) {
+export default function PriceHistoryTable({ precos }: Props) {
   const [open, setOpen] = useState(false);
+  // Newest first, with the delta against the previous capture.
+  const rows = open ? [...precos].reverse() : [];
 
   return (
     <div className="mt-4">
@@ -55,12 +54,12 @@ export default function PriceHistoryTable({ rows }: Props) {
             <tbody>
               {rows.map((row, i) => {
                 const prev = rows[i + 1];
-                const delta = prev ? row.preco - prev.preco : null;
+                const delta = prev ? row.valor - prev.valor : null;
                 return (
                   <tr key={i} className="border-b border-groove/50">
-                    <td className="py-1.5 text-dust">{row.dataFormatada}</td>
+                    <td className="py-1.5 text-dust">{fmtDataHora(row.t)}</td>
                     <td className="py-1.5 text-right font-medium text-cream tabular-nums">
-                      {fmt(row.preco)}
+                      {fmt(row.valor)}
                     </td>
                     <td
                       className={`py-1.5 text-right tabular-nums ${

@@ -42,9 +42,12 @@ Disallow: /
 # --- SEO-tool crawlers — block entirely ---------------------
 # Backlink/competitor scrapers that out-crawl Googlebot ~3:1 while providing
 # zero value to us (they feed competitors' tools) and cost serverless
-# invocations. All four honor robots.txt.
+# invocations. All of them honor robots.txt.
+# SERankingBacklinksBot added 2026-11: ~50k requests/month from one IP, never
+# blocked, the same class of tool as the four above.
 User-agent: SemrushBot
 User-agent: AhrefsBot
 User-agent: MJ12bot
 User-agent: DotBot
+User-agent: SERankingBacklinksBot
 Disallow: /
