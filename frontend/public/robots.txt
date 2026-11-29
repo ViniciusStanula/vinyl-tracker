@@ -24,8 +24,24 @@ Sitemap: https://www.garimpavinil.com.br/sitemap.xml
 # are deliberately NOT blocked, despite being 58% of bot traffic in bot_hits
 # and a real share of the ISR/transfer bill. Presence in training data is what
 # makes a model name this site unprompted, and that visibility is worth more
-# here than the hosting it costs. Revisit only if the bill forces it.
+# here than the hosting it costs. (The zero-visitor AI crawlers below are the
+# exception, decided on measured data.)
 User-agent: CCBot
+Disallow: /
+
+# --- AI crawlers that send no visitors — block entirely -----
+# Decided 2026-11-29 on measured data: these four were ~350k requests in 30
+# days (more than every search engine combined) and sent ZERO sessions in 90
+# days of GA4, while each crawl rebuilds pages we pay Vercel to store. AI
+# crawlers that DO send visitors (OAI-SearchBot / ChatGPT-User, PerplexityBot)
+# stay allowed. Meta's link-preview bots (facebookexternalhit, Facebot) are
+# separate tokens and are NOT affected — shared links still get a preview.
+# All four document robots.txt compliance; Meta caches this file up to 24h,
+# Amazon up to 30 days.
+User-agent: ShapBot
+User-agent: meta-webindexer
+User-agent: ExaSearchBot
+User-agent: Amazonbot
 Disallow: /
 
 # --- Yandex — block entirely --------------------------------
@@ -42,9 +58,12 @@ Disallow: /
 # --- SEO-tool crawlers — block entirely ---------------------
 # Backlink/competitor scrapers that out-crawl Googlebot ~3:1 while providing
 # zero value to us (they feed competitors' tools) and cost serverless
-# invocations. All four honor robots.txt.
+# invocations. All of them honor robots.txt.
+# SERankingBacklinksBot added 2026-11: ~50k requests/month from one IP, never
+# blocked, the same class of tool as the four above.
 User-agent: SemrushBot
 User-agent: AhrefsBot
 User-agent: MJ12bot
 User-agent: DotBot
+User-agent: SERankingBacklinksBot
 Disallow: /

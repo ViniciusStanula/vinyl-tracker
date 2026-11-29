@@ -243,9 +243,12 @@ export const getArtistPopularity = (artista: string, slug: string) =>
     { tags: [discoTag(slug)], revalidate: 14400 },
   )();
 
-export const getRelatedDeals = (discoId: string, slug: string, tags: string[]) =>
-  unstable_cache(
-    async (): Promise<RelatedDeal[]> => {
+// The two record-page rails. Served by /api/disco-rails and rendered
+// client-side, NOT baked into the record page: they show live prices and
+// sparklines of eight OTHER records, which change daily, so with them in the
+// cached HTML nearly every rebuild of every record page differed and was billed
+// as a full ISR write even when the record itself had not moved.
+export const getRelatedDeals = async (discoId: string, tags: string[]): Promise<RelatedDeal[]> => {
     // Lowercase tags to match the GIN index expression: string_to_array(lower(lastfm_tags), ', ')
     const lowerTags = tags.map((t) => t.toLowerCase());
     const tagFilter = lowerTags.length > 0
@@ -263,14 +266,10 @@ export const getRelatedDeals = (discoId: string, slug: string, tags: string[]) =
           AND price_count >= 5
           ${tagFilter}
         -- Deterministic tiebreak, NOT RANDOM(). deal_score holds three distinct
-        -- values (3/2/1) over a pool of ~739 records, 287 of them tied at the
-        -- top, so RANDOM() was the effective sort key: four different albums on
-        -- every render. Vercel bills an ISR write only when the regenerated page
-        -- differs from the cached copy, so this rail alone made every rebuild of
-        -- all ~35k record pages billable even when the record had not moved —
-        -- measured on prod, it was the ONLY difference between two consecutive
-        -- regenerations. Hashing against the page's own id keeps the mix varied
-        -- from record to record while holding it stable for a given record.
+        -- values (3/2/1) and most of the pool ties at the top, so RANDOM() was
+        -- the effective sort key and the rail reshuffled on every load. Hashing
+        -- against the page's own id keeps the mix varied from record to record
+        -- while holding it stable for a given record.
         ORDER BY deal_score DESC, md5(id::text || ${discoId}::text)
         LIMIT 4
       )
@@ -317,14 +316,9 @@ export const getRelatedDeals = (discoId: string, slug: string, tags: string[]) =
         LIMIT 1
       ) l ON TRUE
     `;
-  },
-    ["disco-related-deals", discoId],
-    { tags: [discoTag(slug)], revalidate: 14400 },
-  )();
+};
 
-export const getArtistTopAlbums = (artista: string, discoId: string, slug: string) =>
-  unstable_cache(
-    async (): Promise<RelatedDeal[]> => {
+export const getArtistTopAlbums = async (artista: string, discoId: string): Promise<RelatedDeal[]> => {
     return prisma.$queryRaw<RelatedDeal[]>`
       WITH candidates AS (
         SELECT id, titulo, titulo_seo, artista, slug, "imgUrl", url, marketplace, estilo, rating,
@@ -337,8 +331,7 @@ export const getArtistTopAlbums = (artista: string, discoId: string, slug: strin
           AND price_count >= 5
         -- Deterministic tiebreak — same reason as getRelatedDeals above. 29,690
         -- records have at least one same-artist sibling with NULL listeners, so
-        -- those all fell through to RANDOM() and this rail reordered on every
-        -- render too.
+        -- those all fell through to RANDOM() and this rail reordered too.
         ORDER BY lastfm_listeners DESC NULLS LAST, md5(id::text || ${discoId}::text)
         LIMIT 4
       )
@@ -370,9 +363,6 @@ export const getArtistTopAlbums = (artista: string, discoId: string, slug: strin
         ORDER BY "capturadoEm" DESC LIMIT 1
       ) l ON TRUE
     `;
-  },
-    ["disco-artist-top-albums", artista, discoId],
-    { tags: [discoTag(slug)], revalidate: 14400 },
-  )();
+};
 
 
