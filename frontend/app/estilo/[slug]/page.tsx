@@ -14,7 +14,7 @@ import { SITE_URL } from "@/lib/siteUrl";
 import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import type { Metadata } from "next";
 
-export const revalidate = 14400; // safety-net; on-demand purge via revalidateTag("prices") fires first
+export const revalidate = 604800; // safety-net; on-demand purge via revalidateTag("prices") fires first
 
 // Prebuilds the styles bots hit most (bot_hits-ranked); the rest still
 // render + CDN-cache on first request as before. dynamicParams stays true

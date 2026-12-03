@@ -13,7 +13,7 @@ import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import type { ProcessedDisco } from "@/lib/queryDiscos";
 
-export const revalidate = 14400; // safety-net; on-demand purge via revalidateTag("prices") fires first
+export const revalidate = 604800; // safety-net; on-demand purge via revalidateTag("prices") fires first
 
 // All color slugs are a small, finite set (~23) -- prebuild every one rather
 // than ranking by bot_hits like /estilo does for its much larger tag space.

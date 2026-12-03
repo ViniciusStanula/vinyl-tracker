@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/siteUrl";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 // One URL every year, so links and rankings carry over between editions. The
 // phase (warm-up / Black Friday week / after) is derived from the date at

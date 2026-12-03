@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 import NavigationProgress from "@/components/NavigationProgress";
 import WebMcpTools from "@/components/WebMcpTools";
 import { toJsonLd } from "@/lib/jsonld";
-import { getDiscoCount } from "@/lib/db/home";
+import { getLayoutDiscoCount } from "@/lib/db/home";
 
 /* Fraunces — optical-size variable serif; editorial, distinctive */
 const fraunces = Fraunces({
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
 };
 
 async function buildOrganizationJsonLd() {
-  const discoCount = await getDiscoCount();
+  const discoCount = await getLayoutDiscoCount();
   return toJsonLd({
   "@context": "https://schema.org",
   "@type": "Organization",

@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/siteUrl";
 import { toJsonLd } from "@/lib/jsonld";
 import type { Metadata } from "next";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 export const metadata: Metadata = {
   title: "Edições Especiais de Vinil | Garimpa Vinil",

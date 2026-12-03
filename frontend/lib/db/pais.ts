@@ -170,7 +170,7 @@ const _getPaisPageDataForIso2 = (iso2: string) =>
     };
     },
     ["pais-page", iso2],
-    { tags: [paisTag(ISO2_TO_SLUG[iso2] ?? iso2)], revalidate: 14400 },
+    { tags: [paisTag(ISO2_TO_SLUG[iso2] ?? iso2)], revalidate: 604800 },
   );
 
 export const getPaisPageData = cache((iso2: string) =>
@@ -203,7 +203,7 @@ const _getPaisesList = unstable_cache(
     return result;
   },
   ["paises-list"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getPaisesList = cache(_getPaisesList);

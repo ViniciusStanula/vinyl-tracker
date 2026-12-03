@@ -3,7 +3,7 @@ import OfertasView from "@/components/OfertasView";
 import { getOfertasPageCount } from "@/lib/db/ofertas";
 import type { Metadata } from "next";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 /**
  * Pages 2..N of the deals listing. Page 1 stays at /ofertas.

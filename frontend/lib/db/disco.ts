@@ -105,7 +105,7 @@ const _getDiscoWithPrecos = (slug: string) =>
       });
     },
     ["disco-with-precos", slug],
-    { tags: [discoTag(slug)], revalidate: 14400 },
+    { tags: [discoTag(slug)], revalidate: 604800 },
   )();
 
 // unstable_cache serializes to JSON — Prisma Date objects become strings.
@@ -198,7 +198,7 @@ export const getDiscoMeta = (slug: string) =>
       return rows[0] ?? null;
     },
     ["disco-meta", slug],
-    { tags: [discoTag(slug)], revalidate: 14400 },
+    { tags: [discoTag(slug)], revalidate: 604800 },
   )();
 
 // Build-time only (generateStaticParams) — not wrapped in unstable_cache since
@@ -240,7 +240,7 @@ export const getArtistPopularity = (artista: string, slug: string) =>
       return r ? { rank: Number(r.rank), total: Number(r.total) } : null;
     },
     ["artist-popularity", artista, slug],
-    { tags: [discoTag(slug)], revalidate: 14400 },
+    { tags: [discoTag(slug)], revalidate: 604800 },
   )();
 
 // The two record-page rails. Served by /api/disco-rails and rendered

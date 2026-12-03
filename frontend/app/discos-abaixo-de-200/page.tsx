@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/siteUrl";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 export async function generateMetadata(): Promise<Metadata> {
   let count = 0;

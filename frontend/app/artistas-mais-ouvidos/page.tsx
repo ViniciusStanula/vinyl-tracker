@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/siteUrl";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 // Top-N cap: fetch the best records (default desconto sort) in one shot so
 // client-side sort/filter/pagination (ArtistaRecords) is instant and the

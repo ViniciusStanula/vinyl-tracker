@@ -30,7 +30,7 @@ const _getDecadasList = unstable_cache(
     return DECADES.map((start) => ({ start, discoCount: counts.get(start) ?? 0 }));
   },
   ["decadas-list"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getDecadasList = cache(_getDecadasList);

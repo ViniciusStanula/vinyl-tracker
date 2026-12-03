@@ -432,7 +432,7 @@ const _getArtistaPageData = (
     return { canonical, items, total, totalPages, topStyles, sameAs, mbid: meta?.mbid ?? null, bioShortPt, bioPt, country, unavailableItems };
   },
   ["artista-page", slug],
-  { tags: [artistaTag(slug)], revalidate: 14400 },
+  { tags: [artistaTag(slug)], revalidate: 604800 },
   )(slug, page, sort, precoMax, pageSize);
 
 export const getArtistaPageData = cache(_getArtistaPageData);
@@ -480,7 +480,7 @@ const _getArtistasList = unstable_cache(
       .filter((a) => a.slug !== "");
   },
   ["artistas-list"],
-  { tags: ["prices"], revalidate: 14400 }
+  { tags: ["prices"], revalidate: 604800 }
 );
 
 export const getArtistasList = cache(_getArtistasList);
@@ -505,7 +505,7 @@ const _getArtistaLetterCounts = unstable_cache(
     return rows.map((r) => ({ letra: r.letra, total: Number(r.total) }));
   },
   ["artistas-letter-counts"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getArtistaLetterCounts = cache(_getArtistaLetterCounts);
@@ -561,7 +561,7 @@ const _getArtistasByLetter = unstable_cache(
       .filter((a) => a.slug !== "");
   },
   ["artistas-by-letter"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getArtistasByLetter = cache(_getArtistasByLetter);

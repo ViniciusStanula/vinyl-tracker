@@ -10,7 +10,7 @@ import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/siteUrl";
 import { DECADES, decadaLabel as label, parseDecade } from "@/lib/decadas";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 // Top-N cap: fetch the decade's best records (default desconto sort) in one
 // shot so client-side sort/filter/pagination (ArtistaRecords) is instant and

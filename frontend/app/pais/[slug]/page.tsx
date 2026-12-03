@@ -14,7 +14,7 @@ import { SITE_URL } from "@/lib/siteUrl";
 import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import type { Metadata } from "next";
 
-export const revalidate = 14400; // safety-net; on-demand purge via revalidateTag("prices") fires first
+export const revalidate = 604800; // safety-net; on-demand purge via revalidateTag("prices") fires first
 
 // [] = nothing prebuilt; each country is rendered + CDN-cached on first request.
 // Sort/filter/pagination run client-side (ArtistaRecords) so no server
