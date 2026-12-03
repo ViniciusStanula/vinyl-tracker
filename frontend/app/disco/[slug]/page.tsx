@@ -51,7 +51,7 @@ function priceValidUntilQuantised(): string {
 
 // Safety net only — the crawler's /api/revalidate webhook is the real trigger.
 // 1800 matches the data-layer TTL so the HTML cache never outlives its data.
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 // Prebuilds the pages Googlebot/bots actually hit most (bot_hits-ranked), so
 // their first visit is CDN-served instead of a cold DB render — the rest of

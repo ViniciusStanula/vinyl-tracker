@@ -20,12 +20,12 @@ Sitemap: https://www.garimpavinil.com.br/sitemap.xml
 # Primary purpose is AI training datasets; ai-train=no isn't honored by CCBot,
 # so the only effective opt-out is Disallow.
 #
-# Other AI training crawlers (meta-externalagent, ClaudeBot, GPTBot, Bytespider)
-# are deliberately NOT blocked, despite being 58% of bot traffic in bot_hits
-# and a real share of the ISR/transfer bill. Presence in training data is what
-# makes a model name this site unprompted, and that visibility is worth more
-# here than the hosting it costs. (The zero-visitor AI crawlers below are the
-# exception, decided on measured data.)
+# Other AI training crawlers (ClaudeBot, GPTBot, Bytespider) are deliberately
+# NOT blocked, despite being a large share of bot traffic in bot_hits and of
+# the ISR/transfer bill. Presence in training data is what makes a model name
+# this site unprompted, and that visibility is worth more here than the hosting
+# it costs. (The zero-visitor AI crawlers below are the exception, decided on
+# measured data.)
 User-agent: CCBot
 Disallow: /
 
@@ -36,12 +36,16 @@ Disallow: /
 # crawlers that DO send visitors (OAI-SearchBot / ChatGPT-User, PerplexityBot)
 # stay allowed. Meta's link-preview bots (facebookexternalhit, Facebot) are
 # separate tokens and are NOT affected — shared links still get a preview.
-# All four document robots.txt compliance; Meta caches this file up to 24h,
+# All of them document robots.txt compliance; Meta caches this file up to 24h,
 # Amazon up to 30 days.
+# meta-externalagent (Meta's AI training crawler) added 2026-12-03 to cut the
+# hosting bill, the owner's call. The search and answer bots that do send
+# visitors stay allowed.
 User-agent: ShapBot
 User-agent: meta-webindexer
 User-agent: ExaSearchBot
 User-agent: Amazonbot
+User-agent: meta-externalagent
 Disallow: /
 
 # --- Yandex — block entirely --------------------------------

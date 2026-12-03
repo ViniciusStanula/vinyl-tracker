@@ -189,7 +189,7 @@ export const queryCarouselDiscosWithCache = unstable_cache(
   queryCarouselDiscos,
   ["carousel-discos"],
   // Also tagged `deals`: the in-loop deal refresh purges this surface every ~30min.
-  { tags: ["prices", "deals"], revalidate: 14400 },
+  { tags: ["prices", "deals"], revalidate: 604800 },
 );
 
 // Shared artist matching — cached 1 week under `lastfm` tag.
@@ -351,5 +351,5 @@ async function queryTopArtistAllDeals(
 export const queryTopArtistAllDealsWithCache = unstable_cache(
   queryTopArtistAllDeals,
   ["top-artist-all-deals"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );

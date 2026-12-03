@@ -8,7 +8,7 @@ import { getArtistaLetterCounts, getArtistasByLetter } from "@/lib/db/artista";
 import { SITE_URL } from "@/lib/siteUrl";
 import { toJsonLd } from "@/lib/jsonld";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 /** Must match the folding in components/hub/ArtistasFilter.tsx. */
 function fold(value: string): string {

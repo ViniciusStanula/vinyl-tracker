@@ -228,7 +228,7 @@ const _getEstiloDecadaData = unstable_cache(
     };
   },
   ["estilo-decada-page"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getEstiloDecadaData = cache(_getEstiloDecadaData);
@@ -294,7 +294,7 @@ const _getEstiloDecadaCells = unstable_cache(
     return cells;
   },
   ["estilo-decada-cells"],
-  { revalidate: 86400 },
+  { revalidate: 604800 },
 );
 
 export const getEstiloDecadaCells = cache(_getEstiloDecadaCells);

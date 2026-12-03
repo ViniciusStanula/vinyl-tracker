@@ -190,7 +190,7 @@ const _getEdicaoVinilPageData = unstable_cache(
     return { label, total, discos };
   },
   ["edicao-vinil-page-data"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getEdicaoVinilPageData = (editionSlug: string) =>
@@ -233,7 +233,7 @@ const _getEdicoesList = unstable_cache(
     return result.sort((a, b) => b.discoCount - a.discoCount);
   },
   ["edicoes-list"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getEdicoesList = cache(_getEdicoesList);

@@ -13,7 +13,7 @@ import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import type { ProcessedDisco } from "@/lib/queryDiscos";
 
-export const revalidate = 14400; // safety-net; on-demand purge via revalidateTag("prices") fires first
+export const revalidate = 604800; // safety-net; on-demand purge via revalidateTag("prices") fires first
 
 // A small, finite set (8 edition types) -- prebuild every one.
 export async function generateStaticParams() {

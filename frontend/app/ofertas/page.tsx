@@ -2,7 +2,7 @@ import { queryOfertasWithCache } from "@/lib/db/ofertas";
 import OfertasView from "@/components/OfertasView";
 import type { Metadata } from "next";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 export async function generateMetadata(): Promise<Metadata> {
   let count = 0;

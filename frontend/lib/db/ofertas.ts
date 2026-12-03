@@ -148,5 +148,5 @@ export async function queryOfertas(): Promise<ProcessedDisco[]> {
 export const queryOfertasWithCache = unstable_cache(
   queryOfertas,
   ["ofertas-by-tier"],
-  { tags: ["prices", "deals"], revalidate: 14400 },
+  { tags: ["prices", "deals"], revalidate: 604800 },
 );

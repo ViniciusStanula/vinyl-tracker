@@ -20,7 +20,7 @@ import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import type { ProcessedDisco } from "@/lib/queryDiscos";
 
-export const revalidate = 14400; // safety-net; on-demand purge via revalidateTag("prices") fires first
+export const revalidate = 604800; // safety-net; on-demand purge via revalidateTag("prices") fires first
 
 // Nothing prebuilt: ~900 cells is too many to build up front, and each one
 // renders + CDN-caches on first request like /estilo and /pais already do.

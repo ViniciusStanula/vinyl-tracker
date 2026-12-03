@@ -232,7 +232,7 @@ const _getFacetStats = unstable_cache(
     };
   },
   ["facet-stats"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getFacetStats = cache(_getFacetStats);

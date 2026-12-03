@@ -581,7 +581,7 @@ const _getEstiloPageDataForSlug = (slug: string) =>
     };
   },
     ["estilo-page", slug],
-    { tags: [estiloTag(slug)], revalidate: 14400 },
+    { tags: [estiloTag(slug)], revalidate: 604800 },
   );
 
 export const getEstiloPageData = cache(
@@ -641,7 +641,7 @@ const _getRelatedEstilosForCanonical = (canonical: string) =>
         .filter((r) => !REDIRECTED_ESTILO_SLUGS.has(r.slug) && !COUNTRY_TAG_TO_PAIS_SLUG[r.slug]);
     },
     ["estilo-related", canonical],
-    { tags: [estiloTag(slugifyStyle(canonical))], revalidate: 14400 },
+    { tags: [estiloTag(slugifyStyle(canonical))], revalidate: 604800 },
   );
 
 export const getRelatedEstilos = cache((canonical: string) =>
@@ -672,7 +672,7 @@ const _getTopArtistsForEstiloForCanonical = (canonical: string) =>
     }));
     },
     ["estilo-top-artists", canonical],
-    { tags: [estiloTag(slugifyStyle(canonical))], revalidate: 14400 },
+    { tags: [estiloTag(slugifyStyle(canonical))], revalidate: 604800 },
   );
 
 export const getTopArtistsForEstilo = cache((canonical: string) =>
@@ -734,7 +734,7 @@ async function queryEstilosList(): Promise<EstiloListItem[]> {
 const _getEstilosList = unstable_cache(
   queryEstilosList,
   ["estilos-list"],
-  { tags: ["prices"], revalidate: 14400 }
+  { tags: ["prices"], revalidate: 604800 }
 );
 
 export const getEstilosList = cache(_getEstilosList);
@@ -749,17 +749,19 @@ export const getEstilosList = cache(_getEstilosList);
  * row that the record page throws away — it only ever asks "does this style
  * have a page?" about the ~6 tags on the record in front of it.
  *
- * Same query, but cached as a plain string array on its own key with a 24h TTL
+ * Same query, but cached as a plain string array on its own key with a 7-day TTL
  * and no "prices" tag. The style vocabulary moves on the order of days, not
- * crawls: being a few hours behind can at worst render a brand-new style as
+ * crawls: being a few days behind can at worst render a brand-new style as
  * plain text instead of a link, which is also what happens today for any style
  * under the >3 records threshold. No price is involved in this decision, so
- * nothing on the page gets staler than it already was.
+ * nothing on the page gets staler than it already was. Keep the TTL at least
+ * the page's own revalidate: unstable_cache lowers the page's ISR timer to
+ * the shortest TTL it reads.
  */
 const _getEstiloSlugSet = unstable_cache(
   async (): Promise<string[]> => (await queryEstilosList()).map((e) => e.slug),
   ["estilo-slug-set"],
-  { revalidate: 86400 },
+  { revalidate: 604800 },
 );
 
 export const getEstiloSlugSet = cache(

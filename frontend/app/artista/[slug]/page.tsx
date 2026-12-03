@@ -15,7 +15,7 @@ import { TITLE_TEST_VARIANT } from "@/lib/artistTitleTest";
 import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import type { Metadata } from "next";
 
-export const revalidate = 14400; // safety-net; on-demand purge via revalidateTag(artistaTag(slug)) fires first
+export const revalidate = 604800; // safety-net; on-demand purge via revalidateTag(artistaTag(slug)) fires first
 
 // Prebuilds the artists bots hit most (bot_hits-ranked); the rest still
 // render + CDN-cache on first request as before. dynamicParams stays true

@@ -255,7 +255,7 @@ const _getVinilColoridoPageData = unstable_cache(
     return { label, total, discos };
   },
   ["vinil-colorido-page-data"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getVinilColoridoPageData = (colorSlug: string) =>
@@ -316,7 +316,7 @@ const _getCoresList = unstable_cache(
     return result.sort((a, b) => b.discoCount - a.discoCount);
   },
   ["cores-list"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getCoresList = cache(_getCoresList);

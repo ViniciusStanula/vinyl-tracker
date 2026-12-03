@@ -20,7 +20,7 @@ const HIDE_PRICE_HISTORY = process.env.NEXT_PUBLIC_HIDE_PRICE_HISTORY !== "false
 // (priority images in DiscoCard) become the LCP candidates.
 const SHOW_HERO = process.env.HIDE_HERO !== "1";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 // Reading no searchParams keeps `/` static/ISR-cacheable. Search, sort/filter
 // variants, and pagination all live on /disco now (SearchBar + SortBar push

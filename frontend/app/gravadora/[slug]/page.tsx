@@ -14,7 +14,7 @@ import { toJsonLd, discoListItems } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import type { ProcessedDisco } from "@/lib/queryDiscos";
 
-export const revalidate = 14400; // safety-net; on-demand purge via revalidateTag("prices") fires first
+export const revalidate = 604800; // safety-net; on-demand purge via revalidateTag("prices") fires first
 
 // [] = nothing prebuilt; each label renders + CDN-caches on first request, the
 // same as /pais. Sort/filter/pagination run client-side (ArtistaRecords) so no

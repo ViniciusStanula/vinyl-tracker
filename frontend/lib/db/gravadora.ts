@@ -247,7 +247,7 @@ const _getGravadoraData = unstable_cache(
     };
   },
   ["gravadora-page"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getGravadoraData = cache(_getGravadoraData);
@@ -279,18 +279,18 @@ const _getGravadorasList = unstable_cache(
     return result;
   },
   ["gravadoras-list"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );
 
 export const getGravadorasList = cache(_getGravadorasList);
 
 /** Slugs with a real page, for deciding whether to link a label on a record
- *  page. Cheap string array on its own 24h key — the label vocabulary moves on
+ *  page. Cheap string array on its own 7-day key — the label vocabulary moves on
  *  the order of days and no price is involved in the decision. */
 const _getGravadoraSlugSet = unstable_cache(
   async (): Promise<string[]> => (await _getGravadorasList()).map((g) => g.slug),
   ["gravadora-slug-set"],
-  { revalidate: 86400 },
+  { revalidate: 604800 },
 );
 
 export const getGravadoraSlugSet = cache(

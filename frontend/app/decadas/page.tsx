@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/siteUrl";
 import { toJsonLd } from "@/lib/jsonld";
 import type { Metadata } from "next";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 export const metadata: Metadata = {
   title: "Discos de Vinil por Década | Garimpa Vinil",

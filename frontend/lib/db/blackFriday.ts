@@ -111,5 +111,5 @@ export async function queryBlackFriday(year: number): Promise<ProcessedDisco[]> 
 export const queryBlackFridayWithCache = unstable_cache(
   queryBlackFriday,
   ["black-friday"],
-  { tags: ["prices"], revalidate: 14400 },
+  { tags: ["prices"], revalidate: 604800 },
 );

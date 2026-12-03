@@ -10,7 +10,7 @@ import DealLegend from "@/components/DealLegend";
 
 const HIDE_PRICE_HISTORY = process.env.NEXT_PUBLIC_HIDE_PRICE_HISTORY !== "false";
 
-export const revalidate = 14400;
+export const revalidate = 604800;
 
 export async function generateMetadata({
   searchParams,
