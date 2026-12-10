@@ -110,7 +110,9 @@ export async function getSitemapArtists(): Promise<MetadataRoute.Sitemap> {
   // disponivel = TRUE: artists whose entire catalog is unavailable would pass
   // HAVING but their page gets noindexed — skip them here to keep sitemap clean.
   const artistRows = await prisma.$queryRaw<{ artista: string; lastUpdated: Date }[]>`
-    SELECT d.artista, MAX(d."updatedAt") AS "lastUpdated"
+    -- Bio writes count as a change: without bio_generated_at here, a page that
+    -- got a new bio kept the old lastmod and Google had no reason to recrawl it.
+    SELECT d.artista, MAX(GREATEST(d."updatedAt", am.bio_generated_at)) AS "lastUpdated"
     FROM   "Disco" d
     LEFT JOIN "ArtistMeta" am ON am.artista = d.artista
     WHERE  (d.format IS NULL OR d.format = 'vinyl')
@@ -151,26 +153,31 @@ export const DISCO_SHARD_LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 export const DISCO_SHARDS = [...DISCO_SHARD_LETTERS, "09", "other"] as const;
 export type DiscoShard = (typeof DISCO_SHARDS)[number];
 
+// lastmod is the later of updatedAt and sobre_generated_at. The prose writer
+// does not touch updatedAt, so 1,444 pages that got sobre_pt from Oct 2026 on
+// still advertised a lastmod older than their text, and only 18% of the
+// re-written pages that had dropped out of search were recrawled. GREATEST
+// skips NULLs, so pages without prose keep their updatedAt.
 export async function getSitemapDiscosForShard(shard: DiscoShard): Promise<MetadataRoute.Sitemap> {
   let discos: { slug: string; updatedAt: Date }[];
 
   if (shard === "other") {
     discos = await prisma.$queryRaw<{ slug: string; updatedAt: Date }[]>`
-      SELECT slug, "updatedAt"
+      SELECT slug, GREATEST("updatedAt", sobre_generated_at) AS "updatedAt"
       FROM "Disco"
       WHERE (format IS NULL OR format = 'vinyl') AND price_count >= 5 AND disponivel = TRUE AND LEFT(slug, 1) !~ '[a-z0-9]'
       ORDER BY slug
     `;
   } else if (shard === "09") {
     discos = await prisma.$queryRaw<{ slug: string; updatedAt: Date }[]>`
-      SELECT slug, "updatedAt"
+      SELECT slug, GREATEST("updatedAt", sobre_generated_at) AS "updatedAt"
       FROM "Disco"
       WHERE (format IS NULL OR format = 'vinyl') AND price_count >= 5 AND disponivel = TRUE AND LEFT(slug, 1) ~ '[0-9]'
       ORDER BY slug
     `;
   } else {
     discos = await prisma.$queryRaw<{ slug: string; updatedAt: Date }[]>`
-      SELECT slug, "updatedAt"
+      SELECT slug, GREATEST("updatedAt", sobre_generated_at) AS "updatedAt"
       FROM "Disco"
       WHERE (format IS NULL OR format = 'vinyl') AND price_count >= 5 AND disponivel = TRUE AND LEFT(slug, 1) = ${shard}
       ORDER BY slug
