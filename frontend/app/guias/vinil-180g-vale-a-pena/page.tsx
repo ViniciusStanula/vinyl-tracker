@@ -809,7 +809,7 @@ export default function Vinil180gPage() {
           <h2 className="font-display text-lg font-bold text-cream mb-4">Leia também</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {[
-              { href: "/guias/vinil-colorido-e-picture-disc", title: "Vinil Colorido e Picture Disc Valem a Pena?", desc: "Mito vs. realidade técnica: carbon black, polietileno e quando cada formato compensa." },
+              { href: "/guias/vinil-colorido-e-picture-disc", title: "Picture Disc e Vinil Colorido Valem a Pena?", desc: "Mito vs. realidade técnica: carbon black, polietileno e quando cada formato compensa." },
               { href: "/guias/como-avaliar-estado-disco-vinil", title: "Como Avaliar o Estado de um Disco de Vinil", desc: "Pra decidir entre original de sebo e reissue, comece sabendo graduar." },
             ].map(({ href, title, desc }) => (
               <Link key={href} href={href} className="block bg-sleeve border border-groove rounded-xl p-4 hover:border-patina transition-colors">
