@@ -2,11 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BEST_OF_ARTISTS, getArtistProfile, getBestAlbums } from "@/lib/guias/best-of-artist-data";
-import { ARTIST_INTRO } from "@/lib/guias/best-of-artist-content";
+import { ARTIST_INTRO, CRITICS_CONSENSUS } from "@/lib/guias/best-of-artist-content";
+import { ARTIST_DISCOGRAPHY } from "@/lib/guias/best-of-artist-discography";
 
 import { SITE_URL } from "@/lib/siteUrl";
 import { toJsonLd } from "@/lib/jsonld";
 import { slugifyArtist } from "@/lib/utils/slugify";
+
+// Folds a title to letters and digits so "Peace Sells… but Who’s Buying?"
+// (MusicBrainz) and "Peace Sells... but Who's Buying?" (catalog) compare equal.
+function titleKey(t: string): string {
+  return t.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
 
 function CoverLink({
   discoSlug,
@@ -50,8 +57,8 @@ export async function generateMetadata({
   const artist = getArtistProfile(slug);
   if (!artist) return {};
 
-  const title = `Os Melhores Discos ${artist.article} ${artist.name} | Garimpa Vinil`;
-  const description = `Ranking dos melhores álbuns ${artist.article} ${artist.name} em vinil, com nota do MusicBrainz, popularidade no Last.fm e procura entre colecionadores do Discogs, vídeo de cada disco e preço monitorado.`;
+  const title = `Melhores Álbuns ${artist.article} ${artist.name}: Ranking e Discografia | Garimpa Vinil`;
+  const description = `Ranking dos melhores álbuns ${artist.article} ${artist.name} em vinil, com nota do MusicBrainz, popularidade no Last.fm e procura no Discogs, mais a discografia completa em ordem de lançamento e preço monitorado de cada disco à venda.`;
   const albums = await getBestAlbums(slug);
   const ogImage = albums[0]?.imgUrl ?? null;
 
@@ -88,6 +95,17 @@ export default async function BestOfArtistPage({
   if (albums.length === 0) notFound();
 
   const intro = ARTIST_INTRO[slug];
+  const consensus = CRITICS_CONSENSUS[slug];
+  const discography = ARTIST_DISCOGRAPHY[slug] ?? [];
+  // Each studio album's place in the ranking above, matched by MusicBrainz
+  // release-group first and by folded title when the catalog row was matched
+  // to a different release-group (a reissue, say).
+  const rankByMbid = new Map(albums.map((a, i) => [a.mbid, i]));
+  const rankByTitle = new Map(albums.map((a, i) => [titleKey(a.title), i]));
+  const discographyRows = discography.map((d) => {
+    const i = rankByMbid.get(d.mbid) ?? rankByTitle.get(titleKey(d.title));
+    return { ...d, rank: i === undefined ? null : i + 1, discoSlug: i === undefined ? null : albums[i].discoSlug };
+  });
 
   const breadcrumb = toJsonLd({
     "@context": "https://schema.org",
@@ -172,6 +190,24 @@ export default async function BestOfArtistPage({
             Last.fm e com a procura entre colecionadores do Discogs.
           </p>
         )}
+        {consensus ? (
+          <section className="mt-6 bg-sleeve border border-groove rounded-xl px-4 py-3">
+            <h2 className="font-display text-base font-bold text-cream mb-2">O que a crítica diz</h2>
+            <p className="text-parchment text-sm leading-relaxed">{consensus.text}</p>
+            <p className="text-xs text-dust mt-2">
+              Fontes:{" "}
+              {consensus.sources.map((src, i) => (
+                <span key={src.url}>
+                  {i > 0 && ", "}
+                  <a href={src.url} rel="nofollow noopener noreferrer" target="_blank" className="underline hover:text-gold transition-colors">
+                    {src.name}
+                  </a>
+                </span>
+              ))}
+              .
+            </p>
+          </section>
+        ) : null}
       </header>
 
       {/* Ranked list — one section per album, blog-post style */}
@@ -245,6 +281,53 @@ export default async function BestOfArtistPage({
           </li>
         ))}
       </ol>
+
+      {discographyRows.length > 0 && (
+        <section id="discografia" className="mt-14 scroll-mt-20">
+          <h2 className="font-display text-2xl font-black text-cream mb-3 [text-wrap:balance]">
+            Discografia {artist.article} {artist.name}: todos os álbuns de estúdio
+          </h2>
+          <p className="text-parchment text-sm leading-relaxed mb-4">
+            Os {discographyRows.length} álbuns de estúdio em ordem de lançamento, segundo o MusicBrainz.
+            Coletâneas, discos ao vivo e EPs ficam de fora. A coluna do ranking aponta a posição na
+            lista acima; o link de preço aparece nos discos que estão à venda em vinil.
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-groove">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-groove bg-sleeve">
+                  <th className="py-3 px-4 text-left text-[10px] font-semibold text-dust uppercase tracking-wider">Ano</th>
+                  <th className="py-3 px-4 text-left text-[10px] font-semibold text-dust uppercase tracking-wider">Álbum</th>
+                  <th className="py-3 px-4 text-left text-[10px] font-semibold text-dust uppercase tracking-wider">Ranking</th>
+                  <th className="py-3 px-4 text-left text-[10px] font-semibold text-dust uppercase tracking-wider">Vinil</th>
+                </tr>
+              </thead>
+              <tbody>
+                {discographyRows.map((d) => (
+                  <tr key={d.mbid} className="border-b border-groove/40 last:border-0">
+                    <td className="py-2.5 px-4 text-dust text-xs tabular-nums">{d.year}</td>
+                    <td className="py-2.5 px-4 text-cream text-xs font-medium">{d.title}</td>
+                    <td className="py-2.5 px-4 text-xs">
+                      {d.rank ? (
+                        <a href={`#n${d.rank}`} className="text-gold hover:underline">#{d.rank}</a>
+                      ) : (
+                        <span className="text-dust/70">—</span>
+                      )}
+                    </td>
+                    <td className="py-2.5 px-4 text-xs">
+                      {d.discoSlug ? (
+                        <Link href={`/disco/${d.discoSlug}`} className="text-gold hover:underline">Ver preço →</Link>
+                      ) : (
+                        <span className="text-dust/70">Fora do catálogo</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <footer className="pt-8 mt-12 border-t border-groove flex flex-wrap gap-4">
         <Link href={`/artista/${slugifyArtist(artist.name)}`} className="text-sm text-dust hover:text-gold transition-colors">

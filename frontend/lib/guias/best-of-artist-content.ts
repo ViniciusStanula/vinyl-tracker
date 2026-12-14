@@ -197,3 +197,22 @@ export const ALBUM_BLURBS: Record<string, Record<string, string>> = {
     "a moon shaped pool": `Nono álbum, lançado em 8 de maio de 2016, com arranjos de cordas e coral escritos por Jonny Greenwood e gravados pela London Contemporary Orchestra. Traz registros finalmente feitos em estúdio de canções que a banda tocava havia anos, entre elas "True Love Waits", de 1995. As faixas aparecem em ordem alfabética.`,
   },
 };
+
+// What the specialist press ranks first and last, for artists where a current
+// "every album ranked" list could be read and checked (2026-12-14). Positions
+// come from the cited pages only; quotes are translated from English.
+export const CRITICS_CONSENSUS: Record<string, { text: string; sources: { name: string; url: string }[] }> = {
+  megadeth: {
+    text: `Rust in Peace, de 1990, está em primeiro lugar nos dois rankings mais recentes da imprensa de metal: o da Metal Hammer, publicado no Louder em fevereiro de 2026, e o do Metal Addicts, atualizado em março de 2026. A Metal Hammer chama o disco de "uma obra-prima sem defeitos óbvios". Do segundo lugar para baixo as listas se separam. A Metal Hammer põe Endgame, de 2009, em segundo e Peace Sells... but Who's Buying? em terceiro; o Metal Addicts prefere Peace Sells em segundo e Countdown to Extinction em terceiro. No fim da fila as duas concordam: Super Collider, de 2013, fica em último entre os 17 álbuns.`,
+    sources: [
+      { name: "Metal Hammer (Louder)", url: "https://www.loudersound.com/features/every-megadeth-album-ranked-worst-best-2026" },
+      { name: "Metal Addicts", url: "https://metaladdicts.com/ranking-all-megadeth-albums-from-worst-to-best/" },
+    ],
+  },
+  "linkin-park": {
+    text: `A Metal Hammer publicou seu ranking no Louder em novembro de 2024, dias depois do lançamento de From Zero, e manteve a estreia no topo: Hybrid Theory em primeiro, Meteora em segundo e Minutes to Midnight em terceiro. Sobre Hybrid Theory, os autores escrevem que "o Linkin Park nunca superou esse disco, e poucas bandas superaram". From Zero entrou em quarto, à frente de todos os álbuns lançados entre 2010 e 2017. One More Light ficou em último, descrito como o disco "mais incoerente e equivocado" da banda.`,
+    sources: [
+      { name: "Metal Hammer (Louder)", url: "https://www.loudersound.com/features/ranking-linkin-park-2024" },
+    ],
+  },
+};
