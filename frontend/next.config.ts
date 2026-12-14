@@ -74,6 +74,9 @@ const nextConfig: NextConfig = {
       // every morning — and each deploy starts a fresh ISR cache, so the whole
       // catalogue was rebuilt at full price daily.
       { source: "/guias/top-artistas-spotify", destination: "/guias", permanent: true },
+      // Malformed guide URLs Google picked up and still shows (404s with impressions).
+      { source: "/guias/vinil180g-vale-a-pena", destination: "/guias/vinil-180g-vale-a-pena", permanent: true },
+      { source: "/guias/melhores-discos/melhores-discos/:slug", destination: "/guias/melhores-discos/:slug", permanent: true },
       // Thin/duplicate estilo pages merged into /estilo/game — every disco tagged
       // valve or video-game-music that clears the price_count>=5 listing gate is
       // already double-tagged "game", so these pages had no unique inventory.

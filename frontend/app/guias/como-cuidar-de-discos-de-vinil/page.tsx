@@ -52,14 +52,14 @@ function IconWarning({ className = "" }: { className?: string }) {
 import { SITE_URL } from "@/lib/siteUrl";
 import { toJsonLd } from "@/lib/jsonld";
 const SLUG = "como-cuidar-de-discos-de-vinil";
-const PAGE_TITLE = "Como Cuidar de Discos de Vinil: Guia Completo Para Sua Coleção Durar Décadas";
+const PAGE_TITLE = "Como Limpar e Cuidar de Discos de Vinil: Guia Completo Para Sua Coleção Durar Décadas";
 const PAGE_DESC =
   "Guia de limpeza, armazenamento no clima do Brasil, cuidados com agulha e checklist de manutenção para sua coleção de vinil durar décadas.";
 const DATE = "2026-05-27";
 const DATE_MODIFIED = "2026-06-25";
 
 export const metadata: Metadata = {
-  title: "Como Cuidar de Discos de Vinil: Guia Completo | Garimpa Vinil",
+  title: "Como Limpar e Cuidar de Discos de Vinil: Guia Completo | Garimpa Vinil",
   description: PAGE_DESC,
   alternates: { canonical: `/guias/${SLUG}` },
   openGraph: {
@@ -186,7 +186,7 @@ export default function ComoGuardarPage() {
           Guia
         </span>
         <h1 className="font-display text-3xl sm:text-4xl font-black text-cream leading-tight mb-3 [text-wrap:balance]">
-          Como Cuidar de <span className="text-gold">Discos de Vinil</span>
+          Como Limpar e Cuidar de <span className="text-gold">Discos de Vinil</span>
         </h1>
         <p className="text-parchment text-sm max-w-2xl leading-relaxed">
           Guia completo: limpeza, armazenamento no clima do Brasil, cuidados com a agulha, os 5

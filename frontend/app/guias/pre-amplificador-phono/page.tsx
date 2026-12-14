@@ -23,7 +23,7 @@ const HERO_IMAGE = `${SITE_URL}/blog/pre-amplificador-phono-hifi.jpg`;
 const AFFILIATE_TAG = "garimpa-vinil-20";
 
 export const metadata: Metadata = {
-  title: "Pré-Amplificador Phono: Você Precisa de Um? | Garimpa Vinil",
+  title: "Pré-Amplificador Phono (Phono Preamp): Você Precisa de Um? | Garimpa Vinil",
   description: PAGE_DESC,
   alternates: { canonical: `/guias/${SLUG}` },
   openGraph: {

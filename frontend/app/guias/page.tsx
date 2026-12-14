@@ -115,7 +115,7 @@ const GUIDES: Guide[] = [
   },
   {
     slug: "vinil-colorido-e-picture-disc",
-    title: "Vinil Colorido e Picture Disc Valem a Pena?",
+    title: "Picture Disc e Vinil Colorido Valem a Pena?",
     description:
       "Colorido soa pior que preto? E picture disc? Mito vs. realidade técnica: carbon black, polietileno, splatter e quando cada formato vale a pena comprar.",
     date: "2026-06-01",

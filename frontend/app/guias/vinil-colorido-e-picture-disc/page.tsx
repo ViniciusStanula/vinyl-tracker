@@ -20,7 +20,7 @@ function IconChevronDown({ className = "" }: { className?: string }) {
 import { SITE_URL } from "@/lib/siteUrl";
 import { toJsonLd } from "@/lib/jsonld";
 const SLUG = "vinil-colorido-e-picture-disc";
-const PAGE_TITLE = "Vinil Colorido e Picture Disc Valem a Pena?";
+const PAGE_TITLE = "Picture Disc e Vinil Colorido Valem a Pena?";
 const PAGE_DESC =
   "Colorido soa pior que preto? E picture disc? Mito vs. realidade técnica: carbon black, polietileno, splatter e quando cada formato vale a pena comprar.";
 const DATE = "2026-06-01";
@@ -28,7 +28,7 @@ const DATE_MODIFIED = "2026-06-25";
 const HERO_IMAGE = `${SITE_URL}/blog/vinil-colorido-close.jpg`;
 
 export const metadata: Metadata = {
-  title: "Vinil Colorido e Picture Disc Valem a Pena? | Garimpa Vinil",
+  title: "Picture Disc e Vinil Colorido Valem a Pena? | Garimpa Vinil",
   description: PAGE_DESC,
   alternates: { canonical: `/guias/${SLUG}` },
   openGraph: {
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
 const TOC = [
   { id: "reputacao", label: "Por que o preto tem vantagem histórica" },
   { id: "tipos", label: "Sólido, transparente, splatter e marble: comportamentos diferentes" },
-  { id: "picture-disc", label: "O caso separado do picture disc" },
+  { id: "picture-disc", label: "O que é picture disc e por que soa diferente" },
   { id: "quando-colorido", label: "Quando comprar colorido faz sentido" },
   { id: "quando-picture-disc", label: "Quando picture disc faz sentido e quando não faz" },
   { id: "faq", label: "Perguntas frequentes" },
@@ -118,7 +118,7 @@ export default function VinilColoridoPage() {
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Início", item: `${SITE_URL}/` },
       { "@type": "ListItem", position: 2, name: "Guias", item: `${SITE_URL}/guias` },
-      { "@type": "ListItem", position: 3, name: "Vinil Colorido e Picture Disc Valem a Pena?", item: `${SITE_URL}/guias/${SLUG}` },
+      { "@type": "ListItem", position: 3, name: "Picture Disc e Vinil Colorido Valem a Pena?", item: `${SITE_URL}/guias/${SLUG}` },
     ],
   });
 
@@ -147,7 +147,7 @@ export default function VinilColoridoPage() {
         <span aria-hidden="true">›</span>
         <Link href="/guias" className="hover:text-gold transition-colors">Guias</Link>
         <span aria-hidden="true">›</span>
-        <span className="text-parchment">Vinil Colorido e Picture Disc</span>
+        <span className="text-parchment">Picture Disc e Vinil Colorido</span>
       </nav>
 
       {/* Hero */}
@@ -156,7 +156,7 @@ export default function VinilColoridoPage() {
           Guia
         </span>
         <h1 className="font-display text-3xl sm:text-4xl font-black text-cream leading-tight mb-3 [text-wrap:balance]">
-          Vinil Colorido e Picture Disc{" "}
+          Picture Disc e Vinil Colorido{" "}
           <span className="text-gold">Valem a Pena?</span>
         </h1>
         <p className="text-parchment text-sm max-w-2xl leading-relaxed">
@@ -410,7 +410,7 @@ export default function VinilColoridoPage() {
         {/* 3 */}
         <section id="picture-disc">
           <h2 className="font-display text-2xl font-black text-cream mb-5 [text-wrap:balance]">
-            O Caso Separado do Picture Disc
+            O Que é Picture Disc e Por Que Soa Diferente
           </h2>
           <p className="text-parchment text-sm leading-relaxed mb-5 bg-sleeve border border-groove rounded-xl px-4 py-3">
             Picture disc não é vinil colorido. É uma categoria diferente com uma estrutura física
