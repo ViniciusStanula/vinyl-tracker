@@ -1,7 +1,6 @@
 import { prisma } from "./prisma";
 import { Prisma } from "@prisma/client";
 import { slugifyArtist } from "@/lib/utils/slugify";
-import { fetchTopArtists } from "@/lib/external/lastfm";
 import type { ProcessedDisco } from "@/lib/queryDiscos";
 import { unstable_cache } from "next/cache";
 
@@ -39,36 +38,52 @@ type CarouselRow = {
 
 const DEAL_STALE_MS = 4 * 60 * 60 * 1000;
 
-/**
- * Returns up to 40 deals — best deal per artist — for artists that appear
- * in the Last.fm top-1000 chart. Results are sorted best-deal-first.
- * Returns [] when LASTFM_API_KEY is unset or no matches are found.
- */
-export async function queryCarouselDiscos(): Promise<ProcessedDisco[]> {
-  try {
-  const topArtists = await fetchTopArtists();
-  if (topArtists.length === 0) return [];
+const TOP_ARTIST_LIMIT = 1000;
 
-  const lastfmSlugs = new Set(topArtists.map(slugifyArtist));
-
-  // Fetch all distinct artist names from available deals (small payload)
-  const dbArtists = await prisma.$queryRaw<{ artista: string }[]>`
-    SELECT DISTINCT artista FROM "Disco" WHERE disponivel = TRUE
- AND  (format IS NULL OR format = 'vinyl')
+// Most-listened artists with in-stock vinyl, ranked by the Last.fm listener
+// counts already stored on their albums. This used to call Last.fm's live
+// chart.getTopArtists, but since Dec 2026 every Last.fm method answers
+// "Pro Required" for our key, and the failed call cached an empty list that
+// removed the homepage carousel for a week.
+async function fetchTopArtistNames(): Promise<string[]> {
+  const rows = await prisma.$queryRaw<{ artista: string }[]>`
+    SELECT artista
+    FROM "Disco"
+    WHERE disponivel = TRUE
+      AND (format IS NULL OR format = 'vinyl')
+      AND lastfm_listeners > 0
+      AND artista NOT IN ('Various Artists', 'Artista não identificado')
+    GROUP BY artista
+    ORDER BY MAX(lastfm_listeners) DESC
+    LIMIT ${TOP_ARTIST_LIMIT}
   `;
 
   // One representative DB artista string per unique slug — prevents duplicate
   // carousel cards when the same artist appears as both "X" and "Y, X" forms.
   const slugToArtista = new Map<string, string>();
-  for (const { artista } of dbArtists) {
+  for (const { artista } of rows) {
     const s = slugifyArtist(artista);
-    if (lastfmSlugs.has(s) && !slugToArtista.has(s)) {
-      slugToArtista.set(s, artista);
-    }
+    if (!slugToArtista.has(s)) slugToArtista.set(s, artista);
   }
 
-  const matchedArtistas = [...slugToArtista.values()];
-  if (matchedArtistas.length === 0) return [];
+  // Throw rather than return [] so unstable_cache never stores an empty lineup.
+  if (slugToArtista.size === 0) throw new Error("no top artists found");
+  return [...slugToArtista.values()];
+}
+
+const getTopArtistNamesWithCache = unstable_cache(
+  fetchTopArtistNames,
+  ["top-artist-names-db"],
+  { tags: ["top-artists"], revalidate: 604800 },
+);
+
+/**
+ * Returns up to 40 deals — best deal per artist — for the most-listened
+ * artists with vinyl in stock. Results are sorted best-deal-first.
+ */
+export async function queryCarouselDiscos(): Promise<ProcessedDisco[]> {
+  try {
+  const matchedArtistas = await getTopArtistNamesWithCache();
 
   // Best deal per matched artist, then sorted globally best-deal-first.
   const rows = await prisma.$queryRaw<CarouselRow[]>`
@@ -181,7 +196,7 @@ export async function queryCarouselDiscos(): Promise<ProcessedDisco[]> {
 }
 
 // Two-layer cache:
-//   - fetchTopArtists() inside is cached 1 week under the `lastfm` tag.
+//   - the artist lineup inside is cached 1 week under the `top-artists` tag.
 //   - This outer cache is keyed under `prices` so crawler webhook invalidations
 //     refresh deal data while keeping the artist lineup stable for a week.
 //   - 30-minute TTL fallback if the webhook never fires.
@@ -190,33 +205,6 @@ export const queryCarouselDiscosWithCache = unstable_cache(
   ["carousel-discos"],
   // Also tagged `deals`: the in-loop deal refresh purges this surface every ~30min.
   { tags: ["prices", "deals"], revalidate: 604800 },
-);
-
-// Shared artist matching — cached 1 week under `lastfm` tag.
-async function fetchMatchedTopArtistNames(): Promise<string[]> {
-  const topArtists = await fetchTopArtists();
-  if (topArtists.length === 0) return [];
-
-  const lastfmSlugs = new Set(topArtists.map(slugifyArtist));
-  const dbArtists = await prisma.$queryRaw<{ artista: string }[]>`
-    SELECT DISTINCT artista FROM "Disco" WHERE disponivel = TRUE
- AND  (format IS NULL OR format = 'vinyl')
-  `;
-
-  const slugToArtista = new Map<string, string>();
-  for (const { artista } of dbArtists) {
-    const s = slugifyArtist(artista);
-    if (lastfmSlugs.has(s) && !slugToArtista.has(s)) {
-      slugToArtista.set(s, artista);
-    }
-  }
-  return [...slugToArtista.values()];
-}
-
-export const getMatchedTopArtistNamesWithCache = unstable_cache(
-  fetchMatchedTopArtistNames,
-  ["top-artist-names"],
-  { tags: ["lastfm"], revalidate: 604800 },
 );
 
 const PER_PAGE = 24;
@@ -232,7 +220,7 @@ async function queryTopArtistAllDeals(
   pageSize: number = PER_PAGE,
 ): Promise<{ items: ProcessedDisco[]; total: number }> {
   try {
-    const matchedArtistas = await getMatchedTopArtistNamesWithCache();
+    const matchedArtistas = await getTopArtistNamesWithCache();
     if (matchedArtistas.length === 0) return { items: [], total: 0 };
 
     const offset      = (page - 1) * pageSize;
