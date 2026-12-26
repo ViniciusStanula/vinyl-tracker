@@ -25,11 +25,13 @@ Usage:
     python artist_discovery.py --limit 50       # cap artists this run
     python artist_discovery.py --artist ACxDC   # force one artist, ignore rotation
 
-Schedule: once per day, offset from the other two discovery paths (18:00 vs
-12:00 vs 00:00 UTC) and in the same concurrency group — two live Amazon sessions
+Schedule: twice per day (12:00 and 18:00 UTC; the 12:00 slot belonged to
+lastfm_discovery until Last.fm's API went paid-only), offset from soundtrack
+discovery (00:00) and in the same concurrency group — two live Amazon sessions
 compound CAPTCHA. ScrapeLock guards it at runtime too.
 """
 import os
+import re
 import time
 import random
 import logging
@@ -164,7 +166,8 @@ def ensure_artist_tables(conn) -> None:
 
 def fetch_catalog_artists(conn) -> list[str]:
     """
-    Every artist we hold a CONFIRMED vinyl record for.
+    Every artist we hold a CONFIRMED vinyl record for, most popular first
+    (stored Last.fm listener counts; the Last.fm API itself is now paid-only).
 
     format='vinyl' rather than the whole Disco table on purpose: an unverified
     or CD-only row is not evidence Amazon presses that artist on vinyl, and the
@@ -174,12 +177,14 @@ def fetch_catalog_artists(conn) -> list[str]:
     with _cursor(conn) as cur:
         cur.execute(
             """
-            SELECT DISTINCT artista
+            SELECT artista
             FROM "Disco"
             WHERE format = 'vinyl'
               AND artista IS NOT NULL
               AND artista <> %s
               AND artista <> ALL(%s)
+            GROUP BY artista
+            ORDER BY MAX(lastfm_listeners) DESC NULLS LAST, artista
             """,
             (UNKNOWN_ARTIST, list(_EXCLUDED_ARTISTS)),
         )
@@ -241,7 +246,8 @@ def _tier_interval_case_sql() -> str:
 def select_due_artists(conn, artists: list[str], limit: int) -> list[str]:
     """
     Picks the artists whose tier interval has elapsed, oldest first.
-    NULLS FIRST puts never-searched artists at the head of the queue.
+    NULLS FIRST puts never-searched artists at the head of the queue; among
+    those, the order of `artists` (most popular first) decides.
     """
     if not artists:
         return []
@@ -249,12 +255,12 @@ def select_due_artists(conn, artists: list[str], limit: int) -> list[str]:
         cur.execute(
             f"""
             SELECT artist_name FROM artist_discovery_state
-            WHERE artist_name = ANY(%s)
-              AND (
+            JOIN unnest(%s::text[]) WITH ORDINALITY AS a(name, pos) ON a.name = artist_name
+            WHERE (
                     last_searched_at IS NULL
                  OR last_searched_at < NOW() - (({_tier_interval_case_sql()}) * INTERVAL '1 hour')
               )
-            ORDER BY last_searched_at ASC NULLS FIRST
+            ORDER BY last_searched_at ASC NULLS FIRST, a.pos
             LIMIT %s
             """,
             (artists, limit),
@@ -314,6 +320,9 @@ def record_artist_result(conn, artist: str, new_hits: int) -> str:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _CARD_SELECTOR = 'div[data-component-type="s-search-result"][data-asin]'
+# Amazon's own "no matches" message. A zero-card page that carries it is a real
+# answer; one without it is a soft block.
+_NO_RESULTS_RE = re.compile(r"nenhum resultado", re.IGNORECASE)
 
 
 def search_artist_pages(session, artist: str) -> tuple[list[dict], bool, bool]:
@@ -337,7 +346,11 @@ def search_artist_pages(session, artist: str) -> tuple[list[dict], bool, bool]:
     from: every one of them already has a confirmed vinyl record in Disco, so
     their name provably matches something on Amazon. A page with cards but no
     vinyl is a real miss (they press CDs, we found nothing new). A page with no
-    cards at all is Amazon declining to answer, and must not touch tier state.
+    cards at all is Amazon declining to answer, and must not touch tier state —
+    unless it says "Nenhum resultado". Joint bylines and obscure names do match
+    nothing, and treating those as blocks kept the same 8 artists at the head of
+    the queue, tripping the circuit breaker on nearly every run from late
+    October 2026.
     """
     found: dict[str, dict] = {}
     encoded = urllib.parse.quote(artist)
@@ -368,7 +381,9 @@ def search_artist_pages(session, artist: str) -> tuple[list[dict], bool, bool]:
         if cards:
             saw_cards = True
         elif page == 1:
-            # Page 1 with no cards at all: soft block, not an empty catalog.
+            if _NO_RESULTS_RE.search(soup.get_text(" ")):
+                return [], False, False
+            # No cards and no "no results" message: soft block, not an empty catalog.
             log.warning("[search] %r page 1: HTTP 200 but zero product cards — "
                         "soft block, leaving rotation state untouched.", artist)
             return [], False, True

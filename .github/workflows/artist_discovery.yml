@@ -2,8 +2,9 @@ name: Artist Discovery
 
 on:
   schedule:
-    - cron: '0 18 * * *'   # 18:00 UTC (15:00 BRT) — offset from discovery.yml
-                           # (12:00) and soundtrack_discovery.yml (00:00)
+    - cron: '0 12 * * *'   # 12:00 UTC (09:00 BRT) — slot freed by discovery.yml (Last.fm)
+    - cron: '0 18 * * *'   # 18:00 UTC (15:00 BRT) — offset from
+                           # soundtrack_discovery.yml (00:00)
   workflow_dispatch:        # manual trigger from the GitHub Actions UI
 
 # Same group as the other two discovery runs: they queue instead of overlapping.
