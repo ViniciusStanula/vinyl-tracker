@@ -1,0 +1,54 @@
+name: Fill Missing Artists and Styles
+
+# Records with no artist, or with no style from Last.fm or Discogs, are on no
+# /estilo page. Fills them from Amazon's API, MusicBrainz genres and the
+# artist's other records. See crawler/fill_missing_styles.py.
+# Needs migrations/20261226_disco_tags_source.sql applied first.
+
+on:
+  schedule:
+    - cron: '30 7 * * *'   # 07:30 UTC daily, after Discogs (05:20) and titulo_seo (06:30)
+  workflow_dispatch:
+
+concurrency:
+  group: fill-missing-styles
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: crawler/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r crawler/requirements.txt
+
+      - name: Fill missing artists and styles
+        run: python crawler/fill_missing_styles.py --apply
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REVALIDATE_URL: ${{ secrets.REVALIDATE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          CREATORS_CLIENT_ID: ${{ secrets.CREATORS_CLIENT_ID }}
+          CREATORS_CLIENT_SECRET: ${{ secrets.CREATORS_CLIENT_SECRET }}
+          CREATORS_PARTNER_TAG: ${{ secrets.CREATORS_PARTNER_TAG }}
+          CREATORS_CREDENTIAL_VERSION: v3.1
+          CREATORS_TPS: "1"
+          CREATORS_TPD: "8640"
+          CREATORS_TPD_PER_RUN: "500"
+
+      - name: Upload undo log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: missing-styles-undo-${{ github.run_id }}
+          path: missing_styles_undo_*.csv
+          if-no-files-found: ignore
